@@ -1,4 +1,4 @@
--- Purple HUB v1.0.1 | LocalScript for StarterPlayerScripts
+-- Purple HUB v1.0.2 | LocalScript for StarterPlayerScripts
 -- Native Roblox Studio UI. Optional camera assist for tagged training targets.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -16,6 +16,9 @@ local settings = {Enabled=false, Head=true, Walls=true, FOV=250, ShowFOV=false, 
 local function make(kind,parent,props)
  local obj=Instance.new(kind)
  for k,v in pairs(props or {}) do obj[k]=v end
+ if obj:IsA("GuiObject") and parent:IsA("GuiObject") and not (props and props.ZIndex) then
+  obj.ZIndex=parent.ZIndex+1
+ end
  obj.Parent=parent
  return obj
 end
@@ -31,12 +34,12 @@ local function button(parent,value,pos,size,fn)
  b.Activated:Connect(fn)
  return b
 end
-local gui=make("ScreenGui",pg,{Name="PurpleHub",ResetOnSpawn=false,IgnoreGuiInset=true})
+local gui=make("ScreenGui",pg,{Name="PurpleHub",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 local root=make("Frame",gui,{Size=UDim2.fromScale(.76,.72),Position=UDim2.fromScale(.5,.5),AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=dark,ClipsDescendants=true})
 round(root,14)
 make("UISizeConstraint",root,{MaxSize=Vector2.new(900,600)})
 make("UIStroke",root,{Color=purple,Thickness=2})
-local header=text(root,"PURPLE HUB  /  v1.0.1",UDim2.fromOffset(20,0),UDim2.new(1,-120,0,56),22)
+local header=text(root,"PURPLE HUB  /  v1.0.2",UDim2.fromOffset(20,0),UDim2.new(1,-120,0,56),22)
 header.Font=Enum.Font.GothamBold
 header.Active=true
 local dragStart, startPosition, dragTouch
@@ -138,6 +141,9 @@ selectPage("Assist")
 local circle=make("Frame",gui,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),BackgroundTransparency=1,Visible=false})
 circle.Active=false
 circle.Interactable=false
+circle.ZIndex=1
+root.ZIndex=1
+-- Keep the optional FOV behind the menu by using a separate sibling layer.
 circle.ZIndex=1
 root.ZIndex=2
 round(circle,999)
