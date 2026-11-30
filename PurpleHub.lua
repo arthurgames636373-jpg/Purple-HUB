@@ -1,4 +1,4 @@
--- Purple HUB v1.0 | LocalScript for StarterPlayerScripts
+-- Purple HUB v1.0.1 | LocalScript for StarterPlayerScripts
 -- Native Roblox Studio UI. Optional camera assist for tagged training targets.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -36,10 +36,27 @@ local root=make("Frame",gui,{Size=UDim2.fromScale(.76,.72),Position=UDim2.fromSc
 round(root,14)
 make("UISizeConstraint",root,{MaxSize=Vector2.new(900,600)})
 make("UIStroke",root,{Color=purple,Thickness=2})
-local header=text(root,"PURPLE HUB  /  v1.0",UDim2.fromOffset(20,0),UDim2.new(1,-120,0,56),22)
+local header=text(root,"PURPLE HUB  /  v1.0.1",UDim2.fromOffset(20,0),UDim2.new(1,-120,0,56),22)
 header.Font=Enum.Font.GothamBold
+header.Active=true
+local dragStart, startPosition, dragTouch
+header.InputBegan:Connect(function(input)
+ if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
+  dragStart=input.Position; startPosition=root.Position; dragTouch=input
+ end
+end)
+local dragMove=UIS.InputChanged:Connect(function(input)
+ if dragStart and (input.UserInputType==Enum.UserInputType.MouseMovement or input==dragTouch) then
+  local delta=input.Position-dragStart
+  root.Position=UDim2.new(startPosition.X.Scale,startPosition.X.Offset+delta.X,startPosition.Y.Scale,startPosition.Y.Offset+delta.Y)
+ end
+end)
+local dragEnd=UIS.InputEnded:Connect(function(input)
+ if input==dragTouch or input.UserInputType==Enum.UserInputType.MouseButton1 then dragStart=nil; dragTouch=nil end
+end)
+gui.Destroying:Connect(function() dragMove:Disconnect(); dragEnd:Disconnect() end)
 local minimized=false
-button(root,"—",UDim2.new(1,-88,0,12),UDim2.fromOffset(34,32),function() minimized=not minimized; root.Size=minimized and UDim2.fromOffset(330,56) or UDim2.fromScale(.76,.72) end)
+button(root,"—",UDim2.new(1,-88,0,12),UDim2.fromOffset(34,32),function() minimized=not minimized; root.Size=minimized and UDim2.fromOffset(330,56) or UDim2.fromScale(.76,.72); for _,child in ipairs(root:GetChildren()) do if child:IsA("ScrollingFrame") or child:IsA("Frame") then if minimized then child:SetAttribute("WasVisible",child.Visible); child.Visible=false else child.Visible=child:GetAttribute("WasVisible")==true end end end end)
 button(root,"×",UDim2.new(1,-46,0,12),UDim2.fromOffset(34,32),function() root.Visible=false end)
 local side=make("Frame",root,{Position=UDim2.fromOffset(12,62),Size=UDim2.new(0,132,1,-74),BackgroundColor3=panel})
 round(side)
@@ -83,6 +100,8 @@ local function slider(page,label,key,min,max,step)
  round(track)
  local fill=make("Frame",track,{BackgroundColor3=purple,Size=UDim2.fromScale(0,1),BorderSizePixel=0})
  round(fill)
+ fill.Active=false
+ fill.Interactable=false
  local function update()
  value.Text=string.format("%.2f",settings[key])
  fill.Size=UDim2.fromScale((settings[key]-min)/(max-min),1)
@@ -117,6 +136,10 @@ button(reset,"Reset",UDim2.new(1,-82,0,7),UDim2.fromOffset(70,30),function()
 end)
 selectPage("Assist")
 local circle=make("Frame",gui,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),BackgroundTransparency=1,Visible=false})
+circle.Active=false
+circle.Interactable=false
+circle.ZIndex=1
+root.ZIndex=2
 round(circle,999)
 local stroke=make("UIStroke",circle,{Color=purple,Thickness=2})
 UIS.InputBegan:Connect(function(i,processed)
